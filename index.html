@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NS TV – Network School</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #141414;
+    --surface: #1a1a1a;
+    --card: #222;
+    --accent: #e50914;
+    --accent-hover: #f6121d;
+    --text: #fff;
+    --text-muted: #999;
+    --transition: 0.3s cubic-bezier(.4,0,.2,1);
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 48px;
+    background: linear-gradient(180deg, rgba(0,0,0,.85) 0%, transparent 100%);
+    transition: background var(--transition);
+  }
+  nav.scrolled { background: rgba(20,20,20,.97); backdrop-filter: blur(12px); }
+
+  .logo {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 26px; font-weight: 900; letter-spacing: -1px;
+    text-decoration: none; color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a {
+    color: var(--text-muted); text-decoration: none; font-size: 14px;
+    font-weight: 500; transition: color var(--transition);
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 75vh; min-height: 500px;
+    display: flex; align-items: flex-end;
+    padding: 0 48px 80px;
+    background: linear-gradient(135deg, #1a0a0a 0%, #0a0a2e 50%, #141414 100%);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 250px;
+    background: linear-gradient(transparent, var(--bg));
+    pointer-events: none;
+  }
+  .hero-bg-pattern {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image:
+      radial-gradient(circle at 20% 50%, #e50914 0%, transparent 50%),
+      radial-gradient(circle at 80% 30%, #3d5afe 0%, transparent 50%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0; z-index: 0;
+    background-image: radial-gradient(rgba(255,255,255,.15) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 650px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: #fff;
+    padding: 4px 12px; border-radius: 4px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 58px; font-weight: 900; line-height: 1.05;
+    letter-spacing: -2px; margin-bottom: 16px;
+  }
+  .hero p {
+    font-size: 18px; color: #ccc; line-height: 1.6; margin-bottom: 28px;
+    max-width: 520px;
+  }
+  .hero-stats {
+    display: flex; gap: 32px; margin-bottom: 28px;
+  }
+  .stat { text-align: left; }
+  .stat-num { font-size: 28px; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .hero-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: #fff; border: none;
+    padding: 14px 32px; border-radius: 6px; cursor: pointer;
+    font-size: 16px; font-weight: 700; transition: all var(--transition);
+    text-decoration: none;
+  }
+  .hero-btn:hover { background: var(--accent-hover); transform: scale(1.03); }
+  .hero-btn svg { width: 20px; height: 20px; }
+
+
+  /* ── SECTION/ROW ── */
+  .section {
+    padding: 0 48px; margin-bottom: 48px; position: relative;
+  }
+  .section-header {
+    display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px;
+  }
+  .section-title {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .section-count {
+    font-size: 13px; color: var(--text-muted); font-weight: 500;
+  }
+
+  /* ── FILTER CHIPS ── */
+  .filters {
+    display: flex; gap: 10px; margin-bottom: 24px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    background: rgba(255,255,255,.08); color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 20px;
+    padding: 7px 18px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition);
+    user-select: none; white-space: nowrap; flex-shrink: 0;
+  }
+  .chip:hover { background: rgba(255,255,255,.15); color: #fff; }
+  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .sort-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.08); color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,.1); border-radius: 20px;
+    padding: 7px 18px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all var(--transition);
+    user-select: none; margin-left: auto; flex-shrink: 0;
+  }
+  .sort-btn:hover { background: rgba(255,255,255,.15); color: #fff; }
+  .sort-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .sort-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+  /* ── CARD ROW (horizontal scroll) ── */
+  .row {
+    display: flex; gap: 14px; overflow-x: auto;
+    scroll-behavior: smooth; padding-bottom: 20px;
+    scrollbar-width: none;
+  }
+  .row::-webkit-scrollbar { display: none; }
+
+  /* ── CARD ── */
+  .card {
+    flex: 0 0 300px; min-width: 300px;
+    background: var(--card); border-radius: 8px;
+    overflow: hidden; cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 12px 40px rgba(0,0,0,.6);
+    z-index: 10;
+  }
+  .card-thumb {
+    width: 100%; height: 170px; position: relative; overflow: hidden;
+    background: #333;
+  }
+  .card-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform var(--transition);
+  }
+  .card:hover .card-thumb img { transform: scale(1.08); }
+
+  .card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(transparent 40%, rgba(0,0,0,.85));
+    opacity: 0; transition: opacity var(--transition);
+    display: flex; align-items: flex-end; padding: 14px;
+  }
+  .card:hover .card-overlay { opacity: 1; }
+
+  .play-btn {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(229,9,20,.9); border: 3px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: all var(--transition);
+    backdrop-filter: blur(4px);
+  }
+  .card:hover .play-btn { opacity: 1; }
+  .play-btn svg { width: 22px; height: 22px; fill: #fff; margin-left: 3px; }
+
+  .card-body { padding: 16px; }
+  .card-name {
+    font-size: 16px; font-weight: 700; margin-bottom: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card-desc {
+    font-size: 13px; color: var(--text-muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-followers {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; color: var(--text-muted); margin-top: 8px; font-weight: 500;
+  }
+  .card-followers svg { width: 13px; height: 13px; fill: var(--text-muted); }
+  .card-meta {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,.06);
+  }
+  .platform-icon {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text-muted); font-weight: 500;
+    text-decoration: none; transition: color var(--transition);
+  }
+  .platform-icon:hover { color: #fff; }
+  .platform-icon.youtube:hover { color: #ff0000; }
+  .platform-icon.instagram:hover { color: #e1306c; }
+  .platform-icon.tiktok:hover { color: #00f2ea; }
+  .platform-icon.twitter:hover { color: #1da1f2; }
+  .platform-icon.linkedin:hover { color: #0a66c2; }
+  .platform-icon svg { width: 18px; height: 18px; }
+  .tag {
+    font-size: 11px; color: var(--accent); font-weight: 600;
+    background: rgba(229,9,20,.12); padding: 2px 8px; border-radius: 4px;
+  }
+
+  /* ── GRID VIEW ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .grid .card { flex: unset; min-width: unset; }
+
+  /* ── MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.75);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #1a1a1a; border-radius: 12px; width: 600px; max-width: 92vw;
+    overflow: hidden; animation: modalIn .3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(.95) translateY(20px); } }
+  .modal-banner { width: 100%; height: 240px; background: #333; position: relative; }
+  .modal-banner img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-banner::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+    background: linear-gradient(transparent, #1a1a1a);
+  }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(0,0,0,.6); border: none; color: #fff;
+    font-size: 20px; cursor: pointer; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    transition: background var(--transition);
+  }
+  .modal-close:hover { background: rgba(0,0,0,.85); }
+  .modal-content { padding: 24px; margin-top: -40px; position: relative; z-index: 2; }
+  .modal-content h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+  .modal-content .modal-desc { color: #bbb; font-size: 15px; line-height: 1.6; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-social {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 50px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all var(--transition); text-decoration: none;
+    border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06);
+    color: #fff; backdrop-filter: blur(8px);
+  }
+  .btn-social:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); transform: translateY(-1px); }
+  .btn-social svg { width: 18px; height: 18px; }
+  .btn-social.youtube:hover { border-color: #ff0000; box-shadow: 0 0 12px rgba(255,0,0,.2); }
+  .btn-social.instagram:hover { border-color: #e1306c; box-shadow: 0 0 12px rgba(225,48,108,.2); }
+  .btn-social.tiktok:hover { border-color: #00f2ea; box-shadow: 0 0 12px rgba(0,242,234,.2); }
+  .btn-social.twitter:hover { border-color: #1da1f2; box-shadow: 0 0 12px rgba(29,161,242,.2); }
+  .btn-social.linkedin:hover { border-color: #0a66c2; box-shadow: 0 0 12px rgba(10,102,194,.2); }
+
+  .modal-latest {
+    margin-top: 24px; padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+  .modal-latest:empty { display: none; }
+  .modal-latest-label {
+    font-size: 16px; font-weight: 700; margin-bottom: 14px;
+  }
+  .latest-videos-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .latest-video {
+    display: block; text-decoration: none; color: #fff;
+    border-radius: 6px; overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .latest-video:hover { }
+  .latest-video-thumb {
+    width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden;
+  }
+  .latest-video-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .latest-video-play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(229,9,20,.9); border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    z-index: 2; opacity: 0; transition: opacity var(--transition);
+  }
+  .latest-video-play svg { width: 16px; height: 16px; fill: #fff; margin-left: 2px; }
+  .latest-video:hover .latest-video-play { opacity: 1; }
+  .latest-video-info { padding: 10px 2px; }
+  .latest-video-title {
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .latest-video-date { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .btn-close {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 50px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all var(--transition); text-decoration: none;
+    border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04);
+    color: var(--text-muted);
+  }
+  .btn-close:hover { background: rgba(255,255,255,.1); color: #fff; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 60px 48px 40px; border-top: 1px solid rgba(255,255,255,.06);
+    text-align: center; color: var(--text-muted); font-size: 13px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 12px 20px; }
+    .hero { padding: 0 20px 60px; height: 60vh; }
+    .hero h1 { font-size: 36px; }
+    .section { padding: 0 20px; }
+    .card { flex: 0 0 260px; min-width: 260px; }
+    .hero-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="logo" href="#">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="7" fill="#e50914"/>
+      <path d="M9 6.5L9 25.5L14.5 25.5L14.5 14.5L22.5 25.5L23 25.5L23 6.5L17.5 6.5L17.5 17.5L9.5 6.5Z" fill="white"/>
+    </svg>
+    NS<span style="margin-left:-2px">TV</span>
+  </a>
+  <div class="nav-links">
+    <a href="#" class="active">Home</a>
+    <a href="#all">All Channels</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-content">
+    <h1>You're watching NSTV</h1>
+    <p>Discover the creators of Network School.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="channelCount">0</div><div class="stat-label">Creators</div></div>
+      <div class="stat"><div class="stat-num" id="totalReach">0</div><div class="stat-label">Combined Reach</div></div>
+    </div>
+    <a class="hero-btn" href="#" onclick="event.preventDefault(); const ch = channels[Math.floor(Math.random()*channels.length)]; window.open(ch.links[0].url, '_blank');">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+      Shuffle
+    </a>
+  </div>
+</section>
+
+<!-- FEATURED ROW -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">Featured Creators</h2>
+    <span class="section-count">Hand-picked highlights</span>
+  </div>
+  <div class="row" id="featuredRow"></div>
+</div>
+
+<!-- ALL CHANNELS -->
+<div class="section" id="all">
+  <div class="section-header">
+    <h2 class="section-title">All Creators</h2>
+    <span class="section-count" id="allCount"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px;">
+    <div class="filters" id="filters" style="margin-bottom:0;"></div>
+    <button class="sort-btn" id="sortBtn" onclick="cycleSort()">
+      <svg viewBox="0 0 24 24"><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
+      <span id="sortLabel">Sort</span>
+    </button>
+  </div>
+  <div class="grid" id="allGrid"></div>
+</div>
+
+<footer>
+  Built with &lt;3 for <a href="https://ns.com" target="_blank">Network School</a>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-banner">
+      <div id="modalBanner" style="width:100%;height:100%;background:#333"></div>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-content">
+      <h2 id="modalName"></h2>
+      <div id="modalFollowers" style="font-size:13px;color:#999;margin-bottom:8px;"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions" id="modalActions"></div>
+      <div class="modal-latest" id="modalLatest"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Fetch latest YouTube videos ──
+let youtubeData = {};
+fetch('/api/youtube')
+  .then(r => r.json())
+  .then(data => { youtubeData = data; })
+  .catch(() => {});
+
+const channels = [
+  {
+    name: "Jordan Oram",
+    desc: "Share your videos with friends, family, and the world",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@thejordanoram" }],
+    tags: ["Creator", "Lifestyle"],
+    color: "#4a148c",
+    image: "jordan.png",
+    followers: "5K"
+  },
+  {
+    name: "James of Ârc",
+    desc: "I think things can be better. And I like to walk further than I talk — so I am building Ârc. Ârc is building a charter city.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@thejamesofarc/videos" }],
+    tags: ["Frontier", "Tech"],
+    color: "#1a237e",
+    image: "james.png",
+    followers: "10K"
+  },
+  {
+    name: "Jake Wilson",
+    desc: "I explain countries, economics, and where the world is going",
+    links: [
+      { platform: "youtube", url: "https://www.youtube.com/@Jakexplains" },
+      { platform: "instagram", url: "https://www.instagram.com/jake_explains/" }
+    ],
+    tags: ["Finance", "Frontier"],
+    color: "#004d40",
+    image: "jake.png",
+    followers: "201K"
+  },
+  {
+    name: "Prashant Bagga",
+    desc: "Entrepreneur, investor and lifelong learner.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@prxshantbagga" }],
+    tags: ["Business", "Frontier"],
+    color: "#0d47a1",
+    image: "prashant.png",
+    followers: "1K"
+  },
+  {
+    name: "Antonio Lopez",
+    desc: "Analisis diario del Libro de Ordenes de Bitcoin en Binance Futures. Detectamos ballenas, muros de compra/venta y zonas de liquidacion.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@transcendmoney" }],
+    tags: ["Finance"],
+    color: "#bf360c",
+    image: "transcend.jpg",
+    followers: "2K"
+  },
+  {
+    name: "Mashal Khan MD",
+    desc: "Dr. Mashal Khan | MB, BCh, BAO, LRCP & SI | Canadian doctor sharing health, wellness, and science content.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@MashalKhanMD" }],
+    tags: ["Health"],
+    color: "#00695c",
+    image: "mashal.png",
+    followers: "6.9K"
+  },
+  {
+    name: "Romina Roman",
+    desc: "Founder of Fashion Health startup @newbloom.world. Living in a startup society at Network School. Host of @biobabes.pod.",
+    links: [
+      { platform: "youtube", url: "https://www.youtube.com/@RominaRoman" },
+      { platform: "instagram", url: "https://www.instagram.com/rominaramon/" }
+    ],
+    tags: ["Lifestyle", "Business"],
+    color: "#6a1b9a",
+    image: "romina.png",
+    followers: "23.9K"
+  },
+  {
+    name: "Will Barleycorn",
+    desc: "Videos to learn about crypto and other profoundly liberating stuff. Web3, blockchain, and decentralized technology.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@CriptoWilly" }],
+    tags: ["Finance"],
+    color: "#311b92",
+    image: "cryptowilly.png",
+    followers: "1.1K"
+  },
+  {
+    name: "Balaji Srinivasan",
+    desc: "Balaji interviews tech founders and policymakers from around the world on the startup country — the network state.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@nspodcast" }, { platform: "x", url: "https://x.com/balajis" }],
+    tags: ["Media", "Frontier"],
+    color: "#1b5e20",
+    image: "nspodcast.png",
+    followers: "1.4M"
+  },
+  {
+    name: "Konrad Gnat",
+    desc: "A world traveller creating art films using drone technology. Licensed drone pilot capturing stunning aerial views.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@GlobalDroneClub" }],
+    tags: ["Frontier", "Lifestyle"],
+    color: "#37474f",
+    image: "GlobalDroneClub.png",
+    followers: "361"
+  },
+  {
+    name: "Murrad Beigh",
+    desc: "I help students get in their dream college abroad, without romanticizing study abroad.",
+    links: [
+      { platform: "youtube", url: "https://www.youtube.com/@murradonrun" },
+      { platform: "instagram", url: "https://www.instagram.com/murrad_beigh/" }
+    ],
+    tags: ["Media", "Lifestyle"],
+    color: "#c62828",
+    image: "murrard.jpg",
+    followers: "567K"
+  },
+  {
+    name: "Siddharth Chopra",
+    desc: "I decode how top companies think, grow and win — case studies across tech, business, and AI.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@Sid_Chopra" }],
+    tags: ["Business", "Tech"],
+    color: "#827717",
+    image: "siddharth.png",
+    followers: "51.8K"
+  },
+  {
+    name: "Manav Gupta",
+    desc: "Jack of all Hackathons. I turn rejected engineers into hired ones. Hackathons, Jobs, and AI Skills.",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/tensor._.boy/" }],
+    tags: ["Tech"],
+    color: "#c2185b",
+    image: "manav gupta.png",
+    followers: "262K"
+  },
+  {
+    name: "Vera Brandt",
+    desc: "Digital creator. Travel, courage, and side questing at Network School. Creator of @afternoon.soup.",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/verasplot/" }],
+    tags: ["Lifestyle", "Creator"],
+    color: "#ad1457",
+    image: "vera.png",
+    followers: "30.1K"
+  },
+  {
+    name: "Raghvi Rawatt",
+    desc: "Shut my agency business to do a 3 months self-MBA. Currently at Network School, Singapore.",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/raghvirawatt/" }],
+    tags: ["Business", "Lifestyle"],
+    color: "#4527a0",
+    image: "raghvi.png",
+    followers: "25.2K"
+  },
+  {
+    name: "Waris Hussain",
+    desc: "Growth Marketer in Alt-Education. Longtermer at Network School. I travel. I build. I ride motorcycles.",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/warixhussain/" }],
+    tags: ["Business", "Lifestyle"],
+    color: "#5c6bc0",
+    image: "waris.png",
+    followers: "659"
+  },
+  {
+    name: "Kara Wang",
+    desc: "I built 5 villas in Bali. Now I'm building a startup and documenting everything. Product UX & Growth Strategist.",
+    links: [
+      { platform: "instagram", url: "https://www.instagram.com/karawang/" },
+      { platform: "linkedin", url: "https://www.linkedin.com/in/mengxikarawang/" }
+    ],
+    tags: ["Business", "Lifestyle"],
+    color: "#e65100",
+    image: "kara.png",
+    followers: "8.8K"
+  },
+  {
+    name: "Nikki Dizon",
+    desc: "I create content, tldrs, & short form videos about tech, crypto, and ai.",
+    links: [{ platform: "twitter", url: "https://x.com/nikkideyy" }],
+    tags: ["Creator", "Finance"],
+    color: "#0d47a1",
+    image: "nikkideyy.png",
+    followers: "4.8K"
+  },
+  {
+    name: "Omega Bone",
+    desc: "Voice & Expression Coach. Breath is Life; Life is Music. Singer and vocal mastery educator.",
+    links: [{ platform: "youtube", url: "https://www.youtube.com/@omegabone" }],
+    tags: ["Creator", "Health"],
+    color: "#6a1b9a",
+    image: "omega.png",
+    followers: "7.1K"
+  },
+  {
+    name: "Laura Makaltses",
+    desc: "Game designer, model, traveller, SFX MUA, artist, movie lover. I'm an alien here to study earth!",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/laura_alien_princess/" }],
+    tags: ["Creator", "Lifestyle"],
+    color: "#4a148c",
+    image: "laura.jpg",
+    followers: "58.9K"
+  },
+  {
+    name: "Brittany S.",
+    desc: "Probably building. Learning and exploring with @theminihackers. At Network School.",
+    links: [{ platform: "twitter", url: "https://x.com/brittintech" }],
+    tags: ["Tech", "Business"],
+    color: "#00838f",
+    image: "britt.png",
+    followers: "2.2K"
+  },
+  {
+    name: "Alisa Bossnack",
+    desc: "Therapist and meditation teacher. Sacred Space Facilitator & Educator. Integration & Mentorship.",
+    links: [{ platform: "instagram", url: "https://www.instagram.com/alisa_bossnack/" }],
+    tags: ["Health"],
+    color: "#4a148c",
+    image: "alisa.jpg",
+    followers: "2.2K"
+  },
+  {
+    name: "Evgenia Shuvalova",
+    desc: "UGC Creator of Style & Beauty. Chic, elegant blueprint, elegant lifestyle. TikTok 58K+ followers.",
+    links: [
+      { platform: "instagram", url: "https://www.instagram.com/evgenia.shuvalova/" },
+      { platform: "tiktok", url: "https://www.tiktok.com/@evgenia.shuvalova" }
+    ],
+    tags: ["Creator", "Lifestyle"],
+    color: "#880e4f",
+    image: "Evgenia.png",
+    followers: "58.1K"
+  },
+  {
+    name: "Binit Thacker",
+    desc: "An engineer turned designer turned ad-agency CEO. Founder / tastemaker @yellowmedialabs. Ahmedabad x Kutch.",
+    links: [
+      { platform: "instagram", url: "https://www.instagram.com/binit.yml/" },
+      { platform: "twitter", url: "https://x.com/binit_yml" }
+    ],
+    tags: ["Business", "Creator"],
+    color: "#263238",
+    image: "binit.jpeg",
+    followers: "2.9K"
+  },
+  {
+    name: "Tony Tong",
+    desc: "Symbolic intelligence for real-world decisions. Bridging AI, human behavior & ancient systems. Founder @ themindreader.ai",
+    links: [
+      { platform: "twitter", url: "https://x.com/tonytonggg" },
+      { platform: "instagram", url: "https://www.instagram.com/themodernshrine/" }
+    ],
+    tags: ["Tech", "Business"],
+    color: "#1565c0",
+    image: "tonytong.png",
+    followers: "3.5K"
+  },
+  {
+    name: "Jonathon & Quinn Button",
+    desc: "Quinn and Jonathon, a couple designing a life abroad on purpose. Exploring neighborhoods, food, culture, and daily routines worth living in.",
+    links: [
+      { platform: "youtube", url: "https://www.youtube.com/@LifeOutoftheBox" },
+      { platform: "instagram", url: "https://www.instagram.com/lifeoutofthebox" },
+      { platform: "tiktok", url: "https://www.tiktok.com/@lifeoutofthebox_" },
+      { platform: "twitter", url: "https://twitter.com/lifeoutofthebox" }
+    ],
+    tags: ["Lifestyle", "Creator"],
+    color: "#2e7d32",
+    image: "lootb.jpg",
+    followers: "15.2K"
+  },
+  {
+    name: "Dawn Musil",
+    desc: "Oxford MBA | ex-McKinsey. Bikes + business + tech. Host of @biobabes.pod. Techno-anthropologist studying the nature of belonging & tech.",
+    links: [
+      { platform: "instagram", url: "https://www.instagram.com/dawninthewild_/" },
+      { platform: "twitter", url: "https://x.com/dawninthewild" }
+    ],
+    tags: ["Business", "Tech"],
+    color: "#c62828",
+    image: "dawn.png",
+    followers: "3.1K"
+  },
+  {
+    name: "Kovid Bhaduri",
+    desc: "Passionate about learning. Helping build Education brands of the future. Founder at Suraah.org.",
+    links: [
+      { platform: "instagram", url: "https://www.instagram.com/akovidbhaduri" },
+      { platform: "twitter", url: "https://x.com/KovidBhaduri" },
+      { platform: "linkedin", url: "https://www.linkedin.com/in/kovidbhaduri/" }
+    ],
+    tags: ["Frontier"],
+    color: "#1b5e20",
+    image: "kovid.png",
+    followers: "733"
+  }
+];
+
+
+// ── Gather all tags ──
+const allTags = [...new Set(channels.flatMap(c => c.tags))].sort();
+
+// ── Update counts ──
+// ── Total Reach ──
+const totalFollowers = channels.reduce((sum, ch) => {
+  if (!ch.followers) return sum;
+  const num = parseFloat(ch.followers.replace(/,/g, ''));
+  if (ch.followers.toUpperCase().includes('M')) return sum + num * 1000000;
+  if (ch.followers.toUpperCase().includes('K')) return sum + num * 1000;
+  return sum + num;
+}, 0);
+const reachTarget = totalFollowers >= 1000000 ? totalFollowers / 1000000 : Math.round(totalFollowers / 1000);
+const reachSuffix = totalFollowers >= 1000000 ? 'M+' : 'K+';
+
+// ── Animated count-up ──
+function animateCount(el, target, suffix, decimals, duration) {
+  const start = performance.now();
+  const update = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = eased * target;
+    el.textContent = (decimals ? val.toFixed(decimals) : Math.round(val)) + (suffix || '');
+    if (progress < 1) requestAnimationFrame(update);
+  };
+  requestAnimationFrame(update);
+}
+
+setTimeout(() => {
+  animateCount(document.getElementById('channelCount'), channels.length, '', 0, 1500);
+  animateCount(document.getElementById('totalReach'), reachTarget, reachSuffix, reachTarget >= 100 ? 0 : 1, 2000);
+}, 600);
+
+document.getElementById('allCount').textContent = `${channels.length} creators`;
+
+// ── Build filter chips ──
+const filtersEl = document.getElementById('filters');
+filtersEl.innerHTML = `<div class="chip active" data-tag="all">All</div>` +
+  allTags.map(t => `<div class="chip" data-tag="${t}">${t}</div>`).join('');
+
+filtersEl.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  filtersEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  renderGrid(chip.dataset.tag);
+});
+
+// ── Platform icons ──
+const platformIcons = {
+  youtube: { svg: '<svg viewBox="0 0 20 15" fill="none"><path d="M19.6 2.3s-.2-1.4-.8-2C18 .4 17.1 0 16.2 0 13.5-.2 10-.2 10-.2S6.5-.2 3.8 0C2.9 0 2 .4 1.2.3.6.9.2 2.3.2 2.3S0 3.9 0 5.5v1.5c0 1.6.2 3.2.2 3.2s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.2 6.8.2s3.5 0 6.2-.2c.9 0 1.8-.4 2.6-1.1.6-.6.8-2 .8-2s.2-1.6.2-3.2V5.5c0-1.6-.2-3.2-.2-3.2z" fill="#FF0000"/><polygon points="8,10.5 13,7.5 8,4.5" fill="white"/></svg>', label: 'YouTube' },
+  instagram: { svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="#E1306C" stroke-width="2"/><circle cx="12" cy="12" r="5" stroke="#E1306C" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="#E1306C"/></svg>', label: 'Instagram' },
+  tiktok: { svg: '<svg viewBox="0 0 24 24" fill="#00f2ea"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.75a8.18 8.18 0 004.76 1.52V6.84a4.84 4.84 0 01-1-.15z"/></svg>', label: 'TikTok' },
+  twitter: { svg: '<svg viewBox="0 0 24 24" fill="#1da1f2"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>', label: 'X' },
+  linkedin: { svg: '<svg viewBox="0 0 24 24" fill="#0a66c2"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>', label: 'LinkedIn' }
+};
+
+// ── Card HTML ──
+function cardHTML(ch, idx) {
+  const linksHTML = (ch.links || []).map(l => {
+    const icon = platformIcons[l.platform] || platformIcons.youtube;
+    return `<a class="platform-icon ${l.platform}" href="${l.url}" target="_blank" onclick="event.stopPropagation()" title="${icon.label}">${icon.svg}</a>`;
+  }).join('');
+  return `
+    <div class="card" onclick="openModal(${idx})">
+      <div class="card-thumb">
+        ${ch.image
+          ? `<img src="${ch.image}" alt="${ch.name}">`
+          : `<div style="width:100%;height:100%;background:linear-gradient(135deg,${ch.color},${ch.color}88);">
+              <div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:48px;font-weight:900;opacity:.15;color:#fff;letter-spacing:-2px">
+                ${ch.name.split(' ').map(w=>w[0]).join('').toUpperCase()}
+              </div>
+            </div>`
+        }
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg>
+        </div>
+        <div class="card-overlay"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${ch.name}</div>
+        ${ch.followers ? `<div class="card-followers"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg> ${ch.followers} followers</div>` : ''}
+        <div class="card-desc">${ch.desc}</div>
+        <div class="card-meta">
+          ${linksHTML}
+          ${ch.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Featured Row ──
+document.getElementById('featuredRow').innerHTML = channels.map((ch, i) => cardHTML(ch, i)).join('');
+
+// ── Grid ──
+let currentTag = 'all';
+const sortModes = ['none', 'followers', 'az'];
+let currentSortIdx = 1; // default: sort by followers
+
+function parseFollowers(str) {
+  if (!str) return 0;
+  const num = parseFloat(str.replace(/,/g, ''));
+  if (str.toUpperCase().includes('M')) return num * 1000000;
+  if (str.toUpperCase().includes('K')) return num * 1000;
+  return num;
+}
+
+function renderGrid(tag) {
+  if (tag !== undefined) currentTag = tag;
+  let filtered = currentTag === 'all' ? [...channels] : channels.filter(c => c.tags.includes(currentTag));
+  const mode = sortModes[currentSortIdx];
+  if (mode === 'followers') {
+    filtered = [...filtered].sort((a, b) => parseFollowers(b.followers) - parseFollowers(a.followers));
+  } else if (mode === 'az') {
+    filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  document.getElementById('allGrid').innerHTML = filtered.map(ch => cardHTML(ch, channels.indexOf(ch))).join('');
+  document.getElementById('allCount').textContent = `${filtered.length} creator${filtered.length !== 1 ? 's' : ''}`;
+}
+
+function cycleSort() {
+  currentSortIdx = (currentSortIdx + 1) % sortModes.length;
+  const mode = sortModes[currentSortIdx];
+  const labels = { none: 'Sort', followers: 'Followers ↓', az: 'A – Z' };
+  document.getElementById('sortLabel').textContent = labels[mode];
+  document.getElementById('sortBtn').classList.toggle('active', mode !== 'none');
+  renderGrid();
+}
+
+renderGrid();
+document.getElementById('sortBtn').classList.add('active');
+document.getElementById('sortLabel').textContent = 'Followers ↓';
+
+// ── Modal ──
+function openModal(idx) {
+  const ch = channels[idx];
+  if (ch.image) {
+    document.getElementById('modalBanner').style.background = 'none';
+    document.getElementById('modalBanner').innerHTML = `<img src="${ch.image}" alt="${ch.name}" style="width:100%;height:100%;object-fit:cover;">`;
+  } else {
+    document.getElementById('modalBanner').style.background = `linear-gradient(135deg, ${ch.color}, ${ch.color}66)`;
+    document.getElementById('modalBanner').innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:72px;font-weight:900;opacity:.12;color:#fff">${ch.name.split(' ').map(w=>w[0]).join('').toUpperCase()}</div>`;
+  }
+  document.getElementById('modalName').textContent = ch.name;
+  document.getElementById('modalFollowers').innerHTML = ch.followers
+    ? `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:#999;vertical-align:-2px;margin-right:4px"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>${ch.followers} followers`
+    : '';
+  document.getElementById('modalDesc').textContent = ch.desc;
+  const actionsEl = document.getElementById('modalActions');
+  const linkBtns = (ch.links || []).map(l => {
+    const icon = platformIcons[l.platform] || platformIcons.youtube;
+    return `<a class="btn-social ${l.platform}" href="${l.url}" target="_blank">${icon.svg} ${icon.label}</a>`;
+  }).join('');
+  actionsEl.innerHTML = linkBtns;
+
+  // Show latest videos if available
+  const latestEl = document.getElementById('modalLatest');
+  const videos = youtubeData[ch.name];
+  if (videos && videos.length) {
+    const cards = videos.map(v => {
+      const date = new Date(v.publishedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return `<a class="latest-video" href="${v.url}" target="_blank">
+        <div class="latest-video-thumb">
+          <img src="${v.thumbnail}" alt="${v.title}">
+          <div class="latest-video-play"><svg viewBox="0 0 24 24"><polygon points="6,3 20,12 6,21"/></svg></div>
+        </div>
+        <div class="latest-video-info">
+          <div class="latest-video-title">${v.title}</div>
+          <div class="latest-video-date">${date}</div>
+        </div>
+      </a>`;
+    }).join('');
+    latestEl.innerHTML = `
+      <div class="modal-latest-label">More Like This</div>
+      <div class="latest-videos-grid">${cards}</div>`;
+  } else {
+    latestEl.innerHTML = '';
+  }
+
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ── Scrolled nav ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+</script>
+</body>
+</html>
